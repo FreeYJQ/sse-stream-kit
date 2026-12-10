@@ -1,6 +1,7 @@
 """Minimal FastAPI SSE server with Last-Event-ID replay."""
 
 import asyncio
+import html
 import json
 from typing import AsyncIterator
 
@@ -159,6 +160,18 @@ connect()
 
 
 @app.get("/demo", response_class=HTMLResponse)
-def demo() -> str:
-    """Human-readable demo page for screenshots and manual testing."""
-    return DEMO_HTML
+def demo(static: bool = False) -> str:
+    """Human-readable demo page; static=1 renders a snapshot without SSE."""
+    if not static:
+        return DEMO_HTML
+
+    records = store.since("demo", None)
+    lines = [f"[{r['id']}] {html.escape(r['data'])}" for r in records]
+    log_text = "\n".join(lines) or "（暂无事件）"
+    last_id = records[-1]["id"] if records else "-"
+    return (
+        DEMO_HTML.replace('<pre id="log"></pre>', f'<pre id="log">{log_text}</pre>')
+        .replace("last_event_id: -", f"last_event_id: {last_id}")
+        .replace("connect()", "// static snapshot: no SSE connection")
+        .replace("未连接", "演示快照")
+    )
