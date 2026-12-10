@@ -6,6 +6,8 @@
 
 ![架构示意](assets/architecture.svg)
 
+![运行截图](assets/runtime-screenshot.png)
+
 ## 为什么做这个
 
 LLM 应用的流式输出（token、推理日志、任务进度）普遍用 SSE，但真实项目会遇到四个坑：
